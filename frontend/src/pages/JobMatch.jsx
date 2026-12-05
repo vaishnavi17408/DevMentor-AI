@@ -27,14 +27,16 @@ function JobMatch() {
 
       const response = await matchJob(jobDescription);
 
-      console.log(response);
-
-      setResult(response.data);
+      if (response && response.success) {
+        setResult(response.data);
+      } else {
+        alert(response?.message || "Unable to Match Job. Please ensure you have uploaded your resume.");
+      }
 
     } catch (error) {
       console.log(error);
-
-      alert("Unable to Match Job");
+      const msg = error.response?.data?.message || "Unable to Match Job";
+      alert(msg);
     } finally {
       setLoading(false);
     }

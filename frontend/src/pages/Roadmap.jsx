@@ -21,7 +21,11 @@ function Roadmap() {
 
       const data = await generateRoadmap(role);
 
-      setRoadmap(data);
+      if (data && data.success) {
+        setRoadmap(data);
+      } else {
+        alert(data?.message || "Please upload your resume first to generate a personalized roadmap.");
+      }
 
     } catch (err) {
       console.log(err);

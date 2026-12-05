@@ -9,11 +9,6 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 
 async def get_current_user(token: str = Depends(oauth2_scheme)):
-    # Print token received from frontend
-    print("===================================")
-    print("TOKEN RECEIVED:", token)
-    print("===================================")
-
     try:
         # Decode JWT Token
         payload = jwt.decode(
@@ -21,8 +16,6 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
             SECRET_KEY,
             algorithms=[ALGORITHM]
         )
-
-        print("PAYLOAD:", payload)
 
         email = payload.get("sub")
 
@@ -34,9 +27,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
 
         return payload
 
-    except JWTError as e:
-        print("JWT ERROR:", e)
-
+    except JWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or Expired Token"

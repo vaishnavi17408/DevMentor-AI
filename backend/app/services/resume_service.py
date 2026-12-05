@@ -14,7 +14,7 @@ class ResumeService:
     async def upload_resume(email: str, file):
 
         # Accept only PDF
-        if not file.filename.endswith(".pdf"):
+        if not file.filename or not file.filename.lower().endswith(".pdf"):
             return {
                 "success": False,
                 "message": "Only PDF files are allowed"
@@ -23,7 +23,9 @@ class ResumeService:
         upload_dir = "uploads/resumes"
         os.makedirs(upload_dir, exist_ok=True)
 
-        filename = f"{email}_{file.filename}".replace("@", "_")
+        safe_name = os.path.basename(file.filename)
+        clean_name = "".join(c if c.isalnum() or c in "._-" else "_" for c in safe_name)
+        filename = f"{email}_{clean_name}".replace("@", "_")
 
         file_path = os.path.join(upload_dir, filename)
 

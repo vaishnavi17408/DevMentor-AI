@@ -16,18 +16,30 @@ class RoadmapService:
             return result
 
         roadmap = []
+        normalized_roadmap = {
+            k.strip().lower(): v for k, v in LEARNING_ROADMAP.items()
+        }
 
         week = 1
 
         for skill in result["missing_skills"]:
+            skill_clean = skill.strip().lower()
+            skill_display = skill.title()
+
+            topics = normalized_roadmap.get(
+                skill_clean,
+                [
+                    f"Introduction and core fundamentals of {skill_display}",
+                    f"Core syntax, configuration, and environment setup",
+                    f"Practical project implementation using {skill_display}",
+                    f"Testing, optimization, and interview preparation"
+                ]
+            )
 
             roadmap.append({
                 "week": week,
-                "skill": skill,
-                "topics": LEARNING_ROADMAP.get(
-                    skill,
-                    ["Learn the fundamentals"]
-                )
+                "skill": skill_display,
+                "topics": topics
             })
 
             week += 1

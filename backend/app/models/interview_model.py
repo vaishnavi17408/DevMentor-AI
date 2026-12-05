@@ -1,5 +1,5 @@
-from datetime import datetime
-from pydantic import BaseModel
+from datetime import datetime, timezone
+from pydantic import BaseModel, Field
 
 
 class InterviewInDB(BaseModel):
@@ -11,4 +11,5 @@ class InterviewInDB(BaseModel):
     score: int = 0
     feedback: str = ""
     correct_answer: str = ""
-    created_at: datetime = datetime.utcnow()
+    improvement: str = ""
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

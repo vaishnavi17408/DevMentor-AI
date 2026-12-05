@@ -22,17 +22,11 @@ function Login() {
     try {
       const response = await loginUser(form);
 
-      console.log("Full Response:", response);
-      console.log("Access Token:", response.access_token);
-
       // Save JWT Token
       localStorage.setItem("token", response.access_token);
 
       // Save Email
       localStorage.setItem("email", form.email);
-
-      console.log("Saved Token:", localStorage.getItem("token"));
-      console.log("Saved Email:", localStorage.getItem("email"));
 
       alert("Login Successful ✅");
 
@@ -205,6 +199,17 @@ function Login() {
               "Sign In"
             )}
           </button>
+
+          <p className="text-center text-sm text-[#94A3B8] mt-6">
+            Don't have an account?{" "}
+            <button
+              type="button"
+              onClick={() => navigate("/register")}
+              className="text-[#2563EB] hover:text-[#3B82F6] font-medium transition-colors"
+            >
+              Register
+            </button>
+          </p>
         </div>
       </div>
     </div>

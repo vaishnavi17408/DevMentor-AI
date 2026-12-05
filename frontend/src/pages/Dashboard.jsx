@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getDashboard } from "../services/dashboardService";
+import { logoutUser } from "../services/authService";
 import {
   LayoutDashboard,
   User,
@@ -13,10 +14,17 @@ import {
   CheckCircle2,
   XCircle,
   Sparkles,
+  LogOut,
 } from "lucide-react";
 
 function Dashboard() {
+  const navigate = useNavigate();
   const [dashboard, setDashboard] = useState(null);
+
+  const handleLogout = () => {
+    logoutUser();
+    navigate("/login");
+  };
 
   useEffect(() => {
     fetchDashboard();
@@ -69,7 +77,7 @@ function Dashboard() {
           </h1>
         </div>
 
-        <ul className="space-y-1.5">
+        <ul className="space-y-1.5 flex-1">
           {navItems.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <Link
@@ -82,6 +90,16 @@ function Dashboard() {
             </li>
           ))}
         </ul>
+
+        <div className="pt-4 border-t border-[#334155]">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors duration-200"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            Logout
+          </button>
+        </div>
       </div>
 
       {/* Main Content */}
@@ -98,10 +116,18 @@ function Dashboard() {
           <div className="hidden lg:block">
             <p className="text-sm text-[#94A3B8]">Overview</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <div className="w-9 h-9 rounded-full bg-[#2563EB]/10 border border-[#334155] flex items-center justify-center text-sm font-semibold text-[#2563EB]">
               {dashboard.full_name?.charAt(0)?.toUpperCase() || "U"}
             </div>
+            <button
+              onClick={handleLogout}
+              title="Logout"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#94A3B8] hover:text-red-400 hover:bg-red-500/10 border border-[#334155] hover:border-red-500/30 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
           </div>
         </div>
 

@@ -1,7 +1,10 @@
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import { FaRocket, FaArrowRight } from "react-icons/fa";
 
 function CTA() {
+  const navigate = useNavigate();
+
   return (
     <section
       id="contact"
@@ -43,18 +46,23 @@ function CTA() {
 
           <div className="flex flex-wrap justify-center gap-6 mt-12">
             <motion.button
+              onClick={() => navigate("/register")}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.96 }}
-              className="flex items-center gap-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-8 py-4 rounded-xl shadow-xl shadow-cyan-500/30 transition"
+              className="flex items-center gap-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-8 py-4 rounded-xl shadow-xl shadow-cyan-500/30 transition cursor-pointer"
             >
               <FaRocket />
               Get Started Free
             </motion.button>
 
             <motion.button
+              onClick={() => {
+                const el = document.getElementById("features");
+                if (el) el.scrollIntoView({ behavior: "smooth" });
+              }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.96 }}
-              className="flex items-center gap-3 border border-slate-600 hover:border-cyan-400 hover:bg-slate-800 text-white px-8 py-4 rounded-xl transition"
+              className="flex items-center gap-3 border border-slate-600 hover:border-cyan-400 hover:bg-slate-800 text-white px-8 py-4 rounded-xl transition cursor-pointer"
             >
               Learn More
               <FaArrowRight />

@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import {
   FaRocket,
   FaPlayCircle,
@@ -194,6 +195,14 @@ function DashboardPreview() {
 /* ---------- Hero section ---------- */
 
 function Hero() {
+  const navigate = useNavigate();
+
+  const handleGetStarted = () => navigate("/register");
+  const handleWatchDemo = () => {
+    const el = document.getElementById("features");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section
       id="home"
@@ -260,7 +269,7 @@ function Hero() {
               from one intelligent platform.
             </motion.p>
 
-            <HeroButtons />
+            <HeroButtons onGetStarted={handleGetStarted} onWatchDemo={handleWatchDemo} />
             <HeroStats />
           </motion.div>
 

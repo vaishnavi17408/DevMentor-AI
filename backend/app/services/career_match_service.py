@@ -1,3 +1,4 @@
+import re
 from app.constants.job_role import JOB_ROLES
 
 
@@ -18,19 +19,22 @@ class CareerMatchService:
             # Core Skills (5 Marks)
             for skill in data["core"]:
                 max_score += 5
-                if skill.lower() in resume:
+                pattern = r"\b" + re.escape(skill.lower()) + r"\b"
+                if re.search(pattern, resume):
                     score += 5
 
             # Secondary Skills (3 Marks)
             for skill in data["secondary"]:
                 max_score += 3
-                if skill.lower() in resume:
+                pattern = r"\b" + re.escape(skill.lower()) + r"\b"
+                if re.search(pattern, resume):
                     score += 3
 
             # Bonus Skills (1 Mark)
             for skill in data["bonus"]:
                 max_score += 1
-                if skill.lower() in resume:
+                pattern = r"\b" + re.escape(skill.lower()) + r"\b"
+                if re.search(pattern, resume):
                     score += 1
 
             percentage = round((score / max_score) * 100) if max_score else 0

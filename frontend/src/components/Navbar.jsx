@@ -93,31 +93,42 @@ function Navbar() {
 
         <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
 
-          <Link
-            to="/login"
-            className="px-4 py-2 text-sm rounded-lg text-slate-300 hover:text-cyan-400 transition"
-          >
-            Login
-          </Link>
-
-          <Link
-            to="/register"
-            className="px-5 py-2 text-sm rounded-xl border border-slate-600 hover:border-cyan-400 hover:text-cyan-400 transition"
-          >
-            Register
-          </Link>
-
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.96 }}
-          >
+          {localStorage.getItem("token") ? (
             <Link
-              to="/register"
+              to="/dashboard"
               className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold px-6 py-2 rounded-xl shadow-lg shadow-cyan-500/30 transition"
             >
-              Get Started
+              Go to Dashboard
             </Link>
-          </motion.div>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="px-4 py-2 text-sm rounded-lg text-slate-300 hover:text-cyan-400 transition"
+              >
+                Login
+              </Link>
+
+              <Link
+                to="/register"
+                className="px-5 py-2 text-sm rounded-xl border border-slate-600 hover:border-cyan-400 hover:text-cyan-400 transition"
+              >
+                Register
+              </Link>
+
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.96 }}
+              >
+                <Link
+                  to="/register"
+                  className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold px-6 py-2 rounded-xl shadow-lg shadow-cyan-500/30 transition"
+                >
+                  Get Started
+                </Link>
+              </motion.div>
+            </>
+          )}
 
         </div>
 
@@ -166,34 +177,46 @@ function Navbar() {
             </ul>
 
             <div className="flex flex-col gap-3 px-8 pb-8">
-              <Link
-                to="/login"
-                onClick={closeMenu}
-                className="px-4 py-2 text-sm rounded-lg text-slate-300 hover:text-cyan-400 transition text-center"
-              >
-                Login
-              </Link>
-
-              <Link
-                to="/register"
-                onClick={closeMenu}
-                className="px-5 py-2 text-sm rounded-xl border border-slate-600 hover:border-cyan-400 hover:text-cyan-400 transition text-center"
-              >
-                Register
-              </Link>
-
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.96 }}
-              >
+              {localStorage.getItem("token") ? (
                 <Link
-                  to="/register"
+                  to="/dashboard"
                   onClick={closeMenu}
                   className="block bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold px-6 py-2 rounded-xl shadow-lg shadow-cyan-500/30 transition text-center"
                 >
-                  Get Started
+                  Go to Dashboard
                 </Link>
-              </motion.div>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={closeMenu}
+                    className="px-4 py-2 text-sm rounded-lg text-slate-300 hover:text-cyan-400 transition text-center"
+                  >
+                    Login
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    onClick={closeMenu}
+                    className="px-5 py-2 text-sm rounded-xl border border-slate-600 hover:border-cyan-400 hover:text-cyan-400 transition text-center"
+                  >
+                    Register
+                  </Link>
+
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.96 }}
+                  >
+                    <Link
+                      to="/register"
+                      onClick={closeMenu}
+                      className="block bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold px-6 py-2 rounded-xl shadow-lg shadow-cyan-500/30 transition text-center"
+                    >
+                      Get Started
+                    </Link>
+                  </motion.div>
+                </>
+              )}
             </div>
           </motion.div>
         )}

@@ -49,6 +49,11 @@ const Interview = () => {
   };
 
   const submitAnswer = async () => {
+    if (!answer.trim()) {
+      alert("Please write your answer before submitting.");
+      return;
+    }
+
     try {
       setEvaluating(true);
 
@@ -57,14 +62,17 @@ const Interview = () => {
         typeof currentQ === "string" ? currentQ : currentQ.question;
 
       const res = await axios.post("/interview/evaluate", {
-        email: localStorage.getItem("email"),
         role,
         difficulty,
         question: questionText,
         answer,
       });
 
-      setResult(res.data.result);
+      if (res.data?.result) {
+        setResult(res.data.result);
+      } else {
+        alert(res.data?.message || "Evaluation completed without result details.");
+      }
     } catch (err) {
       console.log(err);
       alert("Unable to evaluate answer.");

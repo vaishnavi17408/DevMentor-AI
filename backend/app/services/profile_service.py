@@ -19,10 +19,10 @@ class ProfileService:
             }
         )
 
-        if result.modified_count == 0:
+        if result.matched_count == 0:
             return {
                 "success": False,
-                "message": "Profile not updated"
+                "message": "User not found"
             }
 
         return {

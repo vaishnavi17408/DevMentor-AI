@@ -1,5 +1,4 @@
-import { useState } from "react";
-// import { uploadResume, analyzeResume } from "../services/resumeService";
+import { useState, useEffect } from "react";
 import { CircularProgressbar, buildStyles } from "react-circular-progressbar";
 import "react-circular-progressbar/dist/styles.css";
 import {
@@ -24,6 +23,9 @@ import {
   XCircle,
   Sparkles,
   Loader2,
+  ThumbsUp,
+  AlertCircle,
+  FileCheck,
 } from "lucide-react";
 
 function Resume() {
@@ -31,6 +33,21 @@ function Resume() {
   const [analysis, setAnalysis] = useState(null);
   const [resumeName, setResumeName] = useState("");
   const [loadingAI, setLoadingAI] = useState(false);
+
+  useEffect(() => {
+    const loadExisting = async () => {
+      try {
+        const response = await analyzeResume();
+        if (response && response.success && response.analysis) {
+          setResumeName(response.resume_name || "Uploaded Resume");
+          setAnalysis(response.analysis);
+        }
+      } catch (err) {
+        // No previous resume uploaded or initial load, ignore silently
+      }
+    };
+    loadExisting();
+  }, []);
   const handleUpload = async () => {
   if (!file) {
     alert("Please select a PDF file.");
@@ -426,22 +443,96 @@ function Resume() {
 
               {analysis.ai_feedback ? (
 
-                <div className="mt-10">
-                  <h2 className="text-xl font-bold text-[#F8FAFC] mb-6 flex items-center gap-2">
+                <div className="mt-10 space-y-6">
+                  <h2 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2">
                     <Bot className="w-5 h-5 text-[#2563EB]" />
                     AI Resume Feedback
                   </h2>
 
-                  <div className="bg-[#111827] border border-[#334155] rounded-xl p-6 mb-6 shadow-lg shadow-black/20">
-                    <h3 className="text-sm font-semibold text-[#F8FAFC] mb-3 flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-[#2563EB]" />
-                      Resume Summary
-                    </h3>
+                  {/* Summary */}
+                  {analysis.ai_feedback.summary && (
+                    <div className="bg-[#111827] border border-[#334155] rounded-xl p-6 shadow-lg shadow-black/20">
+                      <h3 className="text-sm font-semibold text-[#F8FAFC] mb-3 flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-[#2563EB]" />
+                        Resume Summary
+                      </h3>
+                      <p className="text-[#94A3B8] text-sm leading-relaxed">
+                        {analysis.ai_feedback.summary}
+                      </p>
+                    </div>
+                  )}
 
-                    <p className="text-[#94A3B8] text-sm leading-relaxed">
-                      {analysis.ai_feedback.summary}
-                    </p>
-                  </div>
+                  {/* Strengths */}
+                  {Array.isArray(analysis.ai_feedback.strengths) && analysis.ai_feedback.strengths.length > 0 && (
+                    <div className="bg-[#111827] border border-[#334155] rounded-xl p-6 shadow-lg shadow-black/20">
+                      <h3 className="text-sm font-semibold text-emerald-400 mb-3 flex items-center gap-2">
+                        <ThumbsUp className="w-4 h-4 text-emerald-400" />
+                        Key Strengths
+                      </h3>
+                      <ul className="space-y-2">
+                        {analysis.ai_feedback.strengths.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5 text-sm text-[#F8FAFC]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Weaknesses */}
+                  {Array.isArray(analysis.ai_feedback.weaknesses) && analysis.ai_feedback.weaknesses.length > 0 && (
+                    <div className="bg-[#111827] border border-[#334155] rounded-xl p-6 shadow-lg shadow-black/20">
+                      <h3 className="text-sm font-semibold text-amber-400 mb-3 flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-amber-400" />
+                        Areas for Improvement
+                      </h3>
+                      <ul className="space-y-2">
+                        {analysis.ai_feedback.weaknesses.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5 text-sm text-[#F8FAFC]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* ATS Suggestions */}
+                  {Array.isArray(analysis.ai_feedback.ats_suggestions) && analysis.ai_feedback.ats_suggestions.length > 0 && (
+                    <div className="bg-[#111827] border border-[#334155] rounded-xl p-6 shadow-lg shadow-black/20">
+                      <h3 className="text-sm font-semibold text-[#93C5FD] mb-3 flex items-center gap-2">
+                        <FileCheck className="w-4 h-4 text-[#2563EB]" />
+                        ATS Optimization Suggestions
+                      </h3>
+                      <ul className="space-y-2">
+                        {analysis.ai_feedback.ats_suggestions.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5 text-sm text-[#F8FAFC]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] mt-2 shrink-0" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Interview Tips */}
+                  {Array.isArray(analysis.ai_feedback.interview_tips) && analysis.ai_feedback.interview_tips.length > 0 && (
+                    <div className="bg-[#111827] border border-[#334155] rounded-xl p-6 shadow-lg shadow-black/20">
+                      <h3 className="text-sm font-semibold text-purple-400 mb-3 flex items-center gap-2">
+                        <Mic className="w-4 h-4 text-purple-400" />
+                        Interview Tips
+                      </h3>
+                      <ul className="space-y-2">
+                        {analysis.ai_feedback.interview_tips.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5 text-sm text-[#F8FAFC]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-purple-400 mt-2 shrink-0" />
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
                 </div>
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api/axios";
+import { registerUser } from "../services/authService";
 
 function Register() {
   const navigate = useNavigate();
@@ -21,13 +21,16 @@ function Register() {
 
   const handleRegister = async () => {
     try {
-      const response = await api.post("/auth/register", form);
+      const response = await registerUser(form);
 
-      alert(response.data.message);
-
+      alert(response.message || "Registration Successful ✅");
       navigate("/login");
     } catch (error) {
-      alert(error.response?.data?.message || "Registration Failed");
+      const msg =
+        error.response?.data?.detail ||
+        error.response?.data?.message ||
+        "Registration Failed";
+      alert(msg);
     }
   };
 
