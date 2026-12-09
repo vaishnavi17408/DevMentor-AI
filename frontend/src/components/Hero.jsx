@@ -8,98 +8,54 @@ import {
   FaBriefcase,
   FaCheckCircle,
   FaRobot,
-  FaBullseye,
 } from "react-icons/fa";
 
 /* ---------- Hero buttons ---------- */
 
-function HeroButtons({ onGetStarted, onWatchDemo }) {
+function HeroButtons({ onGetStarted, onExploreFeatures }) {
   return (
-    <div className="flex flex-col sm:flex-row gap-5 mt-10 justify-center lg:justify-start">
+    <div className="flex flex-col sm:flex-row gap-3.5 mt-7 justify-center lg:justify-start">
       <motion.button
         onClick={onGetStarted}
-        whileHover={{ scale: 1.05 }}
+        whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
-        className="flex items-center gap-3 px-8 py-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold shadow-2xl shadow-cyan-500/30 transition-colors duration-300"
+        className="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold shadow-lg shadow-cyan-500/25 transition-colors duration-200 cursor-pointer"
       >
-        <FaRocket />
+        <FaRocket className="text-sm" />
         Get Started Free
       </motion.button>
 
       <motion.button
-        onClick={onWatchDemo}
-        whileHover={{ scale: 1.05 }}
+        onClick={onExploreFeatures}
+        whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
-        className="flex items-center gap-3 px-8 py-4 rounded-xl border border-slate-600 hover:border-cyan-400 hover:bg-slate-800/60 text-slate-200 font-medium transition-all duration-300"
+        className="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border border-slate-700 hover:border-cyan-400 hover:bg-slate-800/60 text-slate-200 font-medium transition-all duration-200 cursor-pointer"
       >
-        <FaPlayCircle />
-        Watch Demo
+        <FaPlayCircle className="text-sm text-cyan-400" />
+        Explore Features
       </motion.button>
     </div>
   );
 }
 
-/* ---------- Hero stats ---------- */
+/* ---------- Core capability highlights ---------- */
 
-const STATS = [
-  { value: "1000+", label: "Students", color: "text-cyan-400" },
-  { value: "500+", label: "AI Resume Reviews", color: "text-green-400" },
-  { value: "100+", label: "Partner Companies", color: "text-purple-400" },
-  { value: "95%", label: "Placement Ready", color: "text-pink-400" },
+const HIGHLIGHTS = [
+  "ATS Resume Scoring",
+  "AI Mock Interviews",
+  "Skill Gap & Roadmaps",
 ];
 
-const statContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12, delayChildren: 0.4 } },
-};
-
-const statItem = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
-function HeroStats() {
+function HeroHighlights() {
   return (
-    <motion.div
-      variants={statContainer}
-      initial="hidden"
-      animate="show"
-      className="grid grid-cols-2 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 xl:gap-20 items-center text-center lg:text-left"
-    >
-      {STATS.map(({ value, label, color }) => (
-        <motion.div key={label} variants={statItem}>
-          <h2 className={`text-4xl lg:text-5xl font-black ${color}`}>{value}</h2>
-          <p className="text-slate-400 mt-2 text-sm">{label}</p>
-        </motion.div>
+    <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-sm text-slate-400">
+      {HIGHLIGHTS.map((item) => (
+        <span key={item} className="inline-flex items-center gap-2">
+          <FaCheckCircle className="text-cyan-400 text-xs shrink-0" />
+          {item}
+        </span>
       ))}
-    </motion.div>
-  );
-}
-
-/* ---------- Floating badges ---------- */
-
-const BADGES = [
-  { label: "AI Resume", icon: FaRobot, className: "-top-6 -left-8", delay: 0 },
-  { label: "ATS", icon: FaBullseye, className: "-top-6 -right-8", delay: 0.6 },
-  { label: "Jobs", icon: FaBriefcase, className: "-bottom-6 -left-8", delay: 1.2 },
-  { label: "Placement", icon: FaRocket, className: "-bottom-6 -right-8", delay: 1.8 },
-];
-
-function FloatingBadges() {
-  return (
-    <>
-      {BADGES.map(({ label, icon: Icon, className, delay }) => (
-        <motion.div
-          key={label}
-          animate={{ y: [0, -14, 0] }}
-          transition={{ duration: 4, delay, repeat: Infinity, ease: "easeInOut" }}
-          className={`hidden md:flex absolute ${className} items-center gap-2 px-4 py-2 rounded-full bg-slate-800/90 backdrop-blur-md border border-slate-700 shadow-lg shadow-black/30 text-sm text-slate-200 z-10`}
-        >
-          <Icon className="text-cyan-400" />
-          {label}
-        </motion.div>
-      ))}
-    </>
+    </div>
   );
 }
 
@@ -117,77 +73,76 @@ const ACTIVITY = ["Resume Uploaded", "AI Analysis Completed", "Interview Ready"]
 function DashboardPreview() {
   return (
     <motion.div
-      initial={{ opacity: 0, x: 80 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.8, delay: 0.2 }}
-      className="relative w-full lg:w-auto mt-12 lg:mt-0"
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.15 }}
+      className="relative w-full"
     >
-      <motion.div
-        animate={{ y: [0, -12, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        className="relative bg-slate-800/80 backdrop-blur-xl rounded-3xl border border-slate-700 shadow-2xl shadow-black/40 p-8"
-      >
-        <FloatingBadges />
-
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-2xl font-bold text-cyan-400">Dashboard Preview</h2>
-          <span className="px-4 py-1.5 rounded-full bg-green-500/20 text-green-400 text-xs font-medium">
-            ● Placement Ready
+      <div className="relative bg-slate-800/80 backdrop-blur-xl rounded-2xl border border-slate-700/80 shadow-2xl shadow-black/40 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-2.5">
+            <FaRobot className="text-cyan-400 text-lg" />
+            <h2 className="text-lg sm:text-xl font-bold text-white">
+              Dashboard Preview
+            </h2>
+          </div>
+          <span className="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-medium">
+            Sample Workspace
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div className="grid grid-cols-2 gap-3.5">
           {CARDS.map(({ title, score, color, bar }) => (
-            <motion.div
+            <div
               key={title}
-              whileHover={{ scale: 1.04 }}
-              transition={{ duration: 0.3 }}
-              className="bg-slate-700/70 rounded-2xl p-5"
+              className="bg-slate-900/70 border border-slate-700/60 rounded-xl p-4"
             >
-              <p className="text-slate-300 text-sm">{title}</p>
-              <h3 className={`text-4xl font-black mt-1 ${color}`}>{score}%</h3>
-              <div className="mt-4 w-full bg-slate-600 rounded-full h-2 overflow-hidden">
+              <p className="text-slate-400 text-xs sm:text-sm">{title}</p>
+              <h3 className={`text-2xl sm:text-3xl font-black mt-1 ${color}`}>
+                {score}%
+              </h3>
+              <div className="mt-3 w-full bg-slate-700 rounded-full h-1.5 overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${score}%` }}
-                  transition={{ duration: 1, delay: 0.4 }}
-                  className={`h-2 rounded-full ${bar}`}
+                  transition={{ duration: 0.8, delay: 0.3 }}
+                  className={`h-1.5 rounded-full ${bar}`}
                 />
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
 
-        <div className="mt-6 bg-slate-700/70 rounded-2xl p-5">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3 text-slate-200">
-              <FaUserGraduate className="text-cyan-400 text-lg" />
-              <span className="text-sm">Career Progress</span>
+        <div className="mt-4 bg-slate-900/70 border border-slate-700/60 rounded-xl p-4">
+          <div className="flex justify-between items-center mb-3">
+            <div className="flex items-center gap-2 text-slate-200 text-sm font-medium">
+              <FaUserGraduate className="text-cyan-400" />
+              <span>Workflow Snapshot</span>
             </div>
-            <span className="text-green-400 font-semibold text-sm">Excellent</span>
+            <span className="text-emerald-400 font-medium text-xs">Active</span>
           </div>
 
-          <div className="mt-5 space-y-2">
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400">
             {ACTIVITY.map((label) => (
-              <div key={label} className="flex items-center gap-2 text-sm text-slate-400">
-                <FaCheckCircle className="text-green-400 text-xs" />
+              <div key={label} className="flex items-center gap-1.5">
+                <FaCheckCircle className="text-emerald-400 shrink-0" />
                 {label}
               </div>
             ))}
           </div>
 
-          <div className="mt-4 flex justify-between text-xs text-slate-500 border-t border-slate-600 pt-4">
-            <div className="flex items-center gap-2">
+          <div className="mt-3.5 flex justify-between text-xs text-slate-500 border-t border-slate-800 pt-3">
+            <div className="flex items-center gap-1.5">
               <FaFileAlt />
-              Resume Ready
+              Resume &amp; ATS Report
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <FaBriefcase />
-              Interview Ready
+              Role Skill Match
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
@@ -197,8 +152,11 @@ function DashboardPreview() {
 function Hero() {
   const navigate = useNavigate();
 
-  const handleGetStarted = () => navigate("/register");
-  const handleWatchDemo = () => {
+  const handleGetStarted = () => {
+    navigate(localStorage.getItem("token") ? "/dashboard" : "/register");
+  };
+
+  const handleExploreFeatures = () => {
     const el = document.getElementById("features");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
@@ -206,74 +164,56 @@ function Hero() {
   return (
     <section
       id="home"
-      className="relative overflow-hidden min-h-screen flex items-center bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950"
+      className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 pt-28 pb-16 sm:pt-32 sm:pb-20"
     >
-      <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-cyan-500 rounded-full blur-[180px] opacity-20" />
-      <div className="absolute bottom-0 right-0 w-[450px] h-[450px] bg-purple-500 rounded-full blur-[180px] opacity-20" />
+      <div className="absolute -top-24 -left-24 w-96 h-96 bg-cyan-500 rounded-full blur-[160px] opacity-15 pointer-events-none" />
+      <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-purple-500 rounded-full blur-[160px] opacity-15 pointer-events-none" />
 
       <div
-        className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:60px_60px]"
+        className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:60px_60px] pointer-events-none"
         aria-hidden="true"
       />
 
-      <div
-        className="absolute inset-0 opacity-[0.04] mix-blend-overlay pointer-events-none"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-        }}
-        aria-hidden="true"
-      />
-
-      <div className="relative max-w-7xl mx-auto px-6 lg:px-8 py-32">
-        <div className="grid lg:grid-cols-2 gap-12 sm:gap-14 md:gap-16 lg:gap-20 items-center">
+      <div className="relative max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <motion.div
-            initial={{ opacity: 0, y: 80 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center lg:text-left"
+            transition={{ duration: 0.6 }}
+            className="lg:col-span-6 text-center lg:text-left"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 mb-8 text-sm mx-auto lg:mx-0"
-            >
-              ✨ Trusted by 1000+ Engineering Students
-            </motion.div>
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 mb-5 text-xs sm:text-sm font-medium">
+              <FaRobot className="text-cyan-400" />
+              AI-Powered Developer Career Coach
+            </div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="text-5xl md:text-6xl lg:text-7xl font-black leading-tight text-white"
-            >
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-[1.1] tracking-tight text-white">
               Build Resume.
               <br />
               Crack Interviews.
               <br />
-              Get Your{" "}
+              Land Your{" "}
               <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
                 Dream Job.
               </span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="mt-8 text-lg lg:text-xl text-slate-400 leading-8 lg:leading-9 max-w-xl mx-auto lg:mx-0"
-            >
-              Analyze your resume with AI, practice mock interviews, discover
-              personalized career roadmaps, and become placement-ready — all
-              from one intelligent platform.
-            </motion.p>
+            <p className="mt-5 text-base sm:text-lg text-slate-400 leading-relaxed max-w-xl mx-auto lg:mx-0">
+              Analyze your resume with AI, practice mock interviews, match skills
+              against real job roles, and follow a personalized roadmap from one
+              clean workspace.
+            </p>
 
-            <HeroButtons onGetStarted={handleGetStarted} onWatchDemo={handleWatchDemo} />
-            <HeroStats />
+            <HeroButtons
+              onGetStarted={handleGetStarted}
+              onExploreFeatures={handleExploreFeatures}
+            />
+            <HeroHighlights />
           </motion.div>
 
-          <DashboardPreview />
+          <div className="lg:col-span-6">
+            <DashboardPreview />
+          </div>
         </div>
       </div>
     </section>

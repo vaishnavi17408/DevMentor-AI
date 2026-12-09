@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import {
   FaUpload,
   FaBrain,
-  FaChartLine,
+  FaRoute,
   FaRocket,
 } from "react-icons/fa";
 
@@ -10,26 +10,22 @@ const steps = [
   {
     icon: <FaUpload />,
     title: "Upload Resume",
-    description:
-      "Upload your resume securely and let DevMentor AI understand your profile.",
+    description: "Upload your PDF resume so DevMentor AI can parse your skills and background.",
   },
   {
     icon: <FaBrain />,
-    title: "AI Analysis",
-    description:
-      "Receive ATS score, resume feedback, skill gap analysis and AI recommendations.",
+    title: "Get AI Analysis",
+    description: "View your ATS score, skill gaps, and targeted improvement recommendations.",
   },
   {
-    icon: <FaChartLine />,
-    title: "Personalized Report",
-    description:
-      "Get career roadmap, recommended skills, job matches and interview preparation plan.",
+    icon: <FaRoute />,
+    title: "Follow Roadmap",
+    description: "Work through curated learning milestones matched to your target developer role.",
   },
   {
     icon: <FaRocket />,
-    title: "Placement Ready",
-    description:
-      "Improve continuously with AI coaching, mock interviews and progress tracking.",
+    title: "Practice & Apply",
+    description: "Sharpen answers with AI mock interviews and track your readiness over time.",
   },
 ];
 
@@ -37,115 +33,55 @@ function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="relative flex flex-col items-center bg-slate-900 border border-slate-700 rounded-3xl p-8 text-center min-h-[360px] hover:border-cyan-400 hover:shadow-2xl hover:shadow-cyan-500/20 transition-all duration-300"
+      className="relative overflow-hidden bg-slate-950 py-16 sm:py-20 px-6 lg:px-8"
     >
-      {/* Background Glow */}
-
-      <div className="absolute top-0 left-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-[150px]"></div>
-
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/10 rounded-full blur-[150px]"></div>
-
       <div className="relative max-w-7xl mx-auto">
-
-        {/* Heading */}
-
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="text-center mb-20"
+          className="text-center mb-12"
         >
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-black leading-tight text-white">
-
-            Simple Process
-
-            <br />
-
-            <span className="text-cyan-400">
-              To Become Placement Ready
-            </span>
-
+          <span className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
+            How It Works
+          </span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mt-2">
+            Four Simple Steps to{" "}
+            <span className="text-cyan-400">Placement Readiness</span>
           </h2>
-
-          <p className="mt-6 text-lg text-slate-400 max-w-3xl mx-auto leading-8">
-
-            Just four simple steps to analyze your resume,
-            improve your skills,
-            practice interviews
-            and achieve your dream placement.
-
-          </p>
-
         </motion.div>
 
-        {/* Cards */}
-
-        <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-8">
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((step, index) => (
-
             <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 60 }}
+              key={step.title}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{
-                delay: index * 0.15,
-                duration: 0.5,
-              }}
+              transition={{ delay: index * 0.08, duration: 0.45 }}
               viewport={{ once: true }}
-              whileHover={{
-                y: -10,
-                scale: 1.03,
-              }}
-              className="relative bg-slate-900 border border-slate-700 rounded-3xl p-8 text-center min-h-[340px] hover:border-cyan-400 hover:shadow-2xl hover:shadow-cyan-500/20 transition-all duration-300"
+              className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 hover:border-cyan-400/60 transition-colors duration-200"
             >
-
-              {/* Step Number */}
-
-              <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center text-white text-xl font-bold shadow-xl">
-
-                {index + 1}
-
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-11 h-11 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-lg">
+                  {step.icon}
+                </div>
+                <span className="text-xs font-bold tracking-wider text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full">
+                  Step 0{index + 1}
+                </span>
               </div>
 
-              {/* Connecting Line */}
-
-              {index !== steps.length - 1 && (
-                <div className="hidden lg:block absolute top-7 left-full w-8 h-[2px] bg-cyan-500/30"></div>
-              )}
-
-              {/* Icon */}
-
-              <div className="w-20 h-20 mt-8 mb-8 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-4xl shadow-lg shadow-cyan-500/10">
-                {step.icon}
-
-              </div>
-
-              {/* Title */}
-
-              <h3 className="text-2xl font-bold text-white mb-4">
-
+              <h3 className="text-lg font-bold text-white mb-2">
                 {step.title}
-
               </h3>
 
-              {/* Description */}
-
-              <p className="text-slate-400 leading-7">
-
+              <p className="text-sm text-slate-400 leading-relaxed">
                 {step.description}
-
               </p>
-
             </motion.div>
-
           ))}
-
         </div>
-
       </div>
-
     </section>
   );
 }

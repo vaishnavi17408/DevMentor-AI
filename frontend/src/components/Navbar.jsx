@@ -6,8 +6,7 @@ import {
   FiHome,
   FiGrid,
   FiLayers,
-  FiStar,
-  FiMail,
+  FiArrowRight,
   FiMenu,
   FiX,
 } from "react-icons/fi";
@@ -16,8 +15,7 @@ const NAV_ITEMS = [
   { label: "Home", icon: FiHome, href: "#home" },
   { label: "Features", icon: FiGrid, href: "#features" },
   { label: "How It Works", icon: FiLayers, href: "#how-it-works" },
-  { label: "Why Choose", icon: FiStar, href: "#why-choose" },
-  { label: "Contact", icon: FiMail, href: "#contact" },
+  { label: "Get Started", icon: FiArrowRight, href: "#contact" },
 ];
 
 function Navbar() {
@@ -56,19 +54,19 @@ function Navbar() {
           : "bg-transparent"
       }`}
     >
-      <div className="max-w-screen-2xl mx-auto flex items-center justify-between px-8 lg:px-10 xl:px-12 py-4">
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-6 lg:px-8 py-3.5">
 
         {/* Logo */}
 
         <Link
           to="/"
-          className="flex items-center gap-3 flex-shrink-0 whitespace-nowrap"
+          className="flex items-center gap-2.5 flex-shrink-0 whitespace-nowrap"
         >
-          <div className="bg-cyan-500 p-3 rounded-xl shadow-lg shadow-cyan-500/30">
-            <FaRobot className="text-white text-lg" />
+          <div className="bg-cyan-500 p-2 rounded-xl shadow-lg shadow-cyan-500/30">
+            <FaRobot className="text-white text-base" />
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-white whitespace-nowrap">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white whitespace-nowrap">
             Dev<span className="text-cyan-400">Mentor</span> AI
           </h1>
         </Link>

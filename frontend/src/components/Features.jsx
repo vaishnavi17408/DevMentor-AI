@@ -2,10 +2,8 @@ import { motion } from "framer-motion";
 import {
   FaFileAlt,
   FaRobot,
-  FaRoad,
   FaBriefcase,
-  FaChartLine,
-  FaUserGraduate,
+  FaRoad,
 } from "react-icons/fa";
 
 const features = [
@@ -13,37 +11,25 @@ const features = [
     icon: <FaFileAlt />,
     title: "AI Resume Analyzer",
     description:
-      "Upload your resume and receive ATS score, AI feedback, and personalized improvement suggestions.",
+      "Get instant ATS scoring, skill extraction, and tailored AI feedback to strengthen your resume.",
   },
   {
     icon: <FaRobot />,
-    title: "AI Mock Interview",
+    title: "AI Mock Interviews",
     description:
-      "Practice technical and HR interviews with AI and improve your confidence.",
-  },
-  {
-    icon: <FaRoad />,
-    title: "Learning Roadmap",
-    description:
-      "Get a personalized roadmap based on your career goals and current skills.",
+      "Practice technical and HR questions by role and difficulty with structured AI evaluation.",
   },
   {
     icon: <FaBriefcase />,
-    title: "AI Job Match",
+    title: "Smart Job Match",
     description:
-      "Compare your resume with job descriptions and discover missing skills.",
+      "Compare your resume directly against job descriptions to pinpoint matched and missing skills.",
   },
   {
-    icon: <FaChartLine />,
-    title: "Progress Tracker",
+    icon: <FaRoad />,
+    title: "Roadmap & AI Coach",
     description:
-      "Track resume score, interview performance, and your learning journey.",
-  },
-  {
-    icon: <FaUserGraduate />,
-    title: "AI Career Coach",
-    description:
-      "Ask career questions and receive personalized AI guidance for your future.",
+      "Follow a personalized learning roadmap, track progress, and ask the 24/7 AI Career Coach.",
   },
 ];
 
@@ -51,97 +37,54 @@ function Features() {
   return (
     <section
       id="features"
-      className="relative overflow-hidden bg-slate-900 py-28 px-8"
+      className="relative overflow-hidden bg-slate-900 py-16 sm:py-20 px-6 lg:px-8"
     >
-      {/* Background Glow */}
-      <div className="absolute top-0 left-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-[150px]"></div>
-
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/10 rounded-full blur-[150px]"></div>
-
       <div className="relative max-w-7xl mx-auto">
-
-        {/* Heading */}
-
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5 }}
           viewport={{ once: true }}
-          className="text-center mb-20"
+          className="text-center mb-12"
         >
-          <h2 className="text-5xl lg:text-6xl font-black text-white leading-tight">
-
-            Everything You Need
-
-            <br />
-
-            <span className="text-cyan-400">
-              To Get Placed
-            </span>
-
+          <span className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
+            Core Features
+          </span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mt-2">
+            Everything You Need{" "}
+            <span className="text-cyan-400">To Get Placed</span>
           </h2>
-
-          <p className="text-slate-400 mt-6 text-lg max-w-3xl mx-auto leading-8">
-
-            DevMentor AI combines Resume Analysis,
-            Mock Interviews,
-            Career Roadmaps,
-            Smart Job Matching
-            and AI Career Guidance
-            into one intelligent platform.
-
+          <p className="text-slate-400 mt-3 text-base sm:text-lg max-w-2xl mx-auto">
+            Focused AI tools designed to take you from resume review to final interview.
           </p>
-
         </motion.div>
 
-        {/* Cards */}
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {features.map((feature, index) => (
-
             <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 60 }}
+              key={feature.title}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{
-                delay: index * 0.1,
-                duration: 0.5,
-              }}
+              transition={{ delay: index * 0.08, duration: 0.45 }}
               viewport={{ once: true }}
-              whileHover={{
-                y: -10,
-                scale: 1.03,
-              }}
-              className="bg-slate-800/80 backdrop-blur-xl border border-slate-700 rounded-3xl p-8 hover:border-cyan-400 hover:shadow-2xl hover:shadow-cyan-500/30 transition-all duration-300"
+              whileHover={{ y: -6 }}
+              className="bg-slate-800/75 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-6 hover:border-cyan-400/70 hover:shadow-xl hover:shadow-cyan-500/10 transition-all duration-200"
             >
-
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-3xl mb-6">
-
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-xl mb-4">
                 {feature.icon}
-
               </div>
 
-              <h3 className="text-2xl font-bold text-white mb-4">
-
+              <h3 className="text-lg font-bold text-white mb-2">
                 {feature.title}
-
               </h3>
 
-              <p className="text-slate-400 leading-7">
-
+              <p className="text-sm text-slate-400 leading-relaxed">
                 {feature.description}
-
               </p>
-
             </motion.div>
-
           ))}
-
         </div>
-
       </div>
-
     </section>
   );
 }

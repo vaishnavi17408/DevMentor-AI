@@ -1,157 +1,54 @@
-import {
-  FaGithub,
-  FaLinkedin,
-  FaInstagram,
-  FaEnvelope,
-  FaHeart,
-} from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { FaRobot, FaHeart } from "react-icons/fa";
 
 function Footer() {
   return (
-    <footer className="bg-slate-950 border-t border-slate-800">
-
-      <div className="max-w-7xl mx-auto px-8 py-16">
-
-        <div className="grid md:grid-cols-4 gap-10">
-
-          {/* Logo */}
-
-          <div>
-
-            <h2 className="text-3xl font-black text-cyan-400">
-
-              DevMentor AI
-
-            </h2>
-
-            <p className="text-slate-400 mt-5 leading-8">
-
-              AI Powered Career Coach for Engineering Students.
-
-              Analyze resumes, practice interviews,
-
-              discover learning roadmaps and become
-
-              placement ready.
-
+    <footer className="bg-slate-950 border-t border-slate-800/80">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-10">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="text-center md:text-left">
+            <Link to="/" className="inline-flex items-center gap-2.5">
+              <div className="bg-cyan-500 p-2 rounded-lg shadow-md shadow-cyan-500/20">
+                <FaRobot className="text-white text-sm" />
+              </div>
+              <span className="text-xl font-extrabold tracking-tight text-white">
+                Dev<span className="text-cyan-400">Mentor</span> AI
+              </span>
+            </Link>
+            <p className="text-slate-400 text-sm mt-2">
+              AI-Powered Career Coach for Software Developers.
             </p>
-
           </div>
 
-          {/* Quick Links */}
-
-          <div>
-
-            <h3 className="text-white font-bold text-xl mb-5">
-
-              Quick Links
-
-            </h3>
-
-            <ul className="space-y-3 text-slate-400">
-
-              <li><a href="#" className="hover:text-cyan-400">Home</a></li>
-
-              <li><a href="#features" className="hover:text-cyan-400">Features</a></li>
-
-              <li><a href="#" className="hover:text-cyan-400">Dashboard</a></li>
-
-              <li><a href="#" className="hover:text-cyan-400">About</a></li>
-
-            </ul>
-
-          </div>
-
-          {/* Features */}
-
-          <div>
-
-            <h3 className="text-white font-bold text-xl mb-5">
-
-              AI Features
-
-            </h3>
-
-            <ul className="space-y-3 text-slate-400">
-
-              <li>Resume Analyzer</li>
-
-              <li>Mock Interview</li>
-
-              <li>Job Match</li>
-
-              <li>Career Roadmap</li>
-
-            </ul>
-
-          </div>
-
-          {/* Contact */}
-
-          <div>
-
-            <h3 className="text-white font-bold text-xl mb-5">
-
-              Connect
-
-            </h3>
-
-            <div className="flex gap-4 text-2xl">
-
-              <a href="#" className="text-slate-400 hover:text-cyan-400">
-
-                <FaGithub />
-
-              </a>
-
-              <a href="#" className="text-slate-400 hover:text-cyan-400">
-
-                <FaLinkedin />
-
-              </a>
-
-              <a href="#" className="text-slate-400 hover:text-pink-400">
-
-                <FaInstagram />
-
-              </a>
-
-              <a href="#" className="text-slate-400 hover:text-green-400">
-
-                <FaEnvelope />
-
-              </a>
-
-            </div>
-
-          </div>
-
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-400"
+          >
+            <a href="#home" className="hover:text-cyan-400 transition">
+              Home
+            </a>
+            <a href="#features" className="hover:text-cyan-400 transition">
+              Features
+            </a>
+            <a href="#how-it-works" className="hover:text-cyan-400 transition">
+              How It Works
+            </a>
+            <Link to="/login" className="hover:text-cyan-400 transition">
+              Login
+            </Link>
+            <Link to="/register" className="hover:text-cyan-400 transition">
+              Get Started
+            </Link>
+          </nav>
         </div>
 
-        {/* Bottom */}
-
-        <div className="border-t border-slate-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-
-          <p className="text-slate-500">
-
-            © 2026 DevMentor AI. All Rights Reserved.
-
+        <div className="border-t border-slate-800/80 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs sm:text-sm text-slate-500">
+          <p>© 2026 DevMentor AI. All rights reserved.</p>
+          <p className="flex items-center gap-1.5">
+            Built with <FaHeart className="text-red-500 text-xs" /> by Team DevMentor AI
           </p>
-
-          <p className="text-slate-500 flex items-center gap-2 mt-4 md:mt-0">
-
-            Made with
-
-            <FaHeart className="text-red-500" />
-
-            by Team DevMentor AI
-
-          </p>
-
         </div>
-
       </div>
-
     </footer>
   );
 }
