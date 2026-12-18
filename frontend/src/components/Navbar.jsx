@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaRobot } from "react-icons/fa";
 import {
   FiHome,
   FiGrid,
@@ -81,9 +80,11 @@ function Navbar() {
           to="/"
           className="flex items-center gap-2.5 flex-shrink-0 whitespace-nowrap"
         >
-          <div className="bg-cyan-500 p-2 rounded-xl shadow-lg shadow-cyan-500/30">
-            <FaRobot className="text-white text-base" />
-          </div>
+          <img
+            src="/images/devmentor-icon.png.png"
+            alt="DevMentor AI logo"
+            className="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0"
+          />
 
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white whitespace-nowrap">
             Dev<span className="text-cyan-400">Mentor</span> AI
@@ -190,9 +191,11 @@ function Navbar() {
               onClick={closeMenu}
               className="flex items-center gap-2.5 flex-shrink-0 whitespace-nowrap"
             >
-              <div className="bg-cyan-500 p-2 rounded-xl shadow-lg shadow-cyan-500/30">
-                <FaRobot className="text-white text-base" />
-              </div>
+              <img
+                src="/images/devmentor-icon.png.png"
+                alt="DevMentor AI logo"
+                className="w-9 h-9 sm:w-10 sm:h-10 object-contain flex-shrink-0"
+              />
 
               <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-white whitespace-nowrap">
                 Dev<span className="text-cyan-400">Mentor</span> AI

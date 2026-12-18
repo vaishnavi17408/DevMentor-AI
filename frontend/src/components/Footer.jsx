@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FaRobot, FaHeart } from "react-icons/fa";
+import { FaHeart } from "react-icons/fa";
 
 function Footer() {
   return (
@@ -8,9 +8,11 @@ function Footer() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-center md:text-left">
             <Link to="/" className="inline-flex items-center gap-2.5">
-              <div className="bg-cyan-500 p-2 rounded-lg shadow-md shadow-cyan-500/20">
-                <FaRobot className="text-white text-sm" />
-              </div>
+              <img
+                src="/images/devmentor-icon.png.png"
+                alt="DevMentor AI logo"
+                className="w-9 h-9 object-contain flex-shrink-0"
+              />
               <span className="text-xl font-extrabold tracking-tight text-white">
                 Dev<span className="text-cyan-400">Mentor</span> AI
               </span>
