@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import AuthLayout from "../components/AuthLayout";
 
 function Register() {
   const navigate = useNavigate();
@@ -12,6 +14,9 @@ function Register() {
     role: "student",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
+
   const handleChange = (e) => {
     setForm({
       ...form,
@@ -20,6 +25,7 @@ function Register() {
   };
 
   const handleRegister = async () => {
+    setIsRegistering(true);
     try {
       const response = await registerUser(form);
 
@@ -31,84 +37,129 @@ function Register() {
         error.response?.data?.message ||
         "Registration Failed";
       alert(msg);
+    } finally {
+      setIsRegistering(false);
     }
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    handleRegister();
+  };
+
   return (
-    <div className="min-h-screen bg-[#020617] flex items-center justify-center px-6 py-12 sm:px-10">
-      <div className="w-full max-w-md bg-[#111827] border border-[#334155] rounded-2xl shadow-2xl shadow-black/40 p-8 sm:p-10">
-
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-[#F8FAFC] tracking-tight mb-1">
-            DevMentor AI
-          </h1>
-          <h2 className="text-xl font-semibold text-[#F8FAFC] mb-2">
-            Create Your Account
-          </h2>
-          <p className="text-sm text-[#94A3B8]">
-            Start your AI-powered career journey.
-          </p>
-        </div>
-
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">
+    <AuthLayout
+      title="Create Your Account"
+      subtitle="Start your AI-powered developer career journey."
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label
+            htmlFor="register-full-name"
+            className="block text-sm font-medium text-slate-200 mb-1.5"
+          >
             Full Name
           </label>
           <input
+            id="register-full-name"
             type="text"
             name="full_name"
+            autoComplete="name"
+            enterKeyHint="next"
+            required
             placeholder="John Doe"
+            value={form.full_name}
             onChange={handleChange}
-            className="w-full px-4 py-2.5 rounded-lg bg-[#020617] text-[#F8FAFC] placeholder-[#94A3B8]/60 border border-[#334155] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/30 text-sm transition-colors"
+            className="w-full px-4 py-3 rounded-xl bg-[#071329] text-white placeholder-slate-500 border border-slate-700 hover:border-slate-600 focus:outline-none focus:border-[#06C7E8] focus:ring-2 focus:ring-[#06C7E8]/25 text-base sm:text-sm transition-all"
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">
+        <div>
+          <label
+            htmlFor="register-email"
+            className="block text-sm font-medium text-slate-200 mb-1.5"
+          >
             Email
           </label>
           <input
+            id="register-email"
             type="email"
             name="email"
+            autoComplete="username"
+            spellCheck={false}
+            autoCapitalize="none"
+            enterKeyHint="next"
+            required
             placeholder="you@example.com"
+            value={form.email}
             onChange={handleChange}
-            className="w-full px-4 py-2.5 rounded-lg bg-[#020617] text-[#F8FAFC] placeholder-[#94A3B8]/60 border border-[#334155] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/30 text-sm transition-colors"
+            className="w-full px-4 py-3 rounded-xl bg-[#071329] text-white placeholder-slate-500 border border-slate-700 hover:border-slate-600 focus:outline-none focus:border-[#06C7E8] focus:ring-2 focus:ring-[#06C7E8]/25 text-base sm:text-sm transition-all"
           />
         </div>
 
-        <div className="mb-6">
-          <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">
+        <div className="pb-2">
+          <label
+            htmlFor="register-password"
+            className="block text-sm font-medium text-slate-200 mb-1.5"
+          >
             Password
           </label>
-          <input
-            type="password"
-            name="password"
-            placeholder="Create a password"
-            onChange={handleChange}
-            className="w-full px-4 py-2.5 rounded-lg bg-[#020617] text-[#F8FAFC] placeholder-[#94A3B8]/60 border border-[#334155] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/30 text-sm transition-colors"
-          />
+          <div className="relative">
+            <input
+              id="register-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              autoComplete="new-password"
+              enterKeyHint="done"
+              required
+              placeholder="Create a password"
+              value={form.password}
+              onChange={handleChange}
+              className="w-full px-4 py-3 pr-11 rounded-xl bg-[#071329] text-white placeholder-slate-500 border border-slate-700 hover:border-slate-600 focus:outline-none focus:border-[#06C7E8] focus:ring-2 focus:ring-[#06C7E8]/25 text-base sm:text-sm transition-all"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-pressed={showPassword}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-[#06C7E8] focus-visible:outline-2 focus-visible:outline-[#06C7E8] transition-colors cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
+            </button>
+          </div>
         </div>
 
         <button
-          onClick={handleRegister}
-          className="w-full bg-[#2563EB] hover:bg-[#3B82F6] text-white py-2.5 rounded-lg font-semibold text-sm transition-colors duration-200 shadow-lg shadow-[#2563EB]/20"
+          type="submit"
+          disabled={isRegistering}
+          className="w-full bg-[#06C7E8] hover:bg-[#22d3ee] disabled:opacity-70 disabled:cursor-not-allowed text-[#071329] py-3 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-[#06C7E8]/25 focus-visible:outline-2 focus-visible:outline-[#06C7E8] focus-visible:outline-offset-2 cursor-pointer"
         >
-          Register
+          {isRegistering ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Creating Account...
+            </>
+          ) : (
+            "Register"
+          )}
         </button>
+      </form>
 
-        <p className="text-center text-sm text-[#94A3B8] mt-6">
-          Already have an account?{" "}
-          <button
-            type="button"
-            onClick={() => navigate("/login")}
-            className="text-[#2563EB] hover:text-[#3B82F6] font-medium transition-colors"
-          >
-            Sign in
-          </button>
-        </p>
-
-      </div>
-    </div>
+      <p className="text-center text-sm text-slate-400 mt-7">
+        Already have an account?{" "}
+        <button
+          type="button"
+          onClick={() => navigate("/login")}
+          className="text-[#06C7E8] hover:text-[#8175FF] font-semibold transition-colors cursor-pointer"
+        >
+          Sign in
+        </button>
+      </p>
+    </AuthLayout>
   );
 }
 

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
-import { Eye, EyeOff, FileSearch, MessageSquareText, Video, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import AuthLayout from "../components/AuthLayout";
 
 function Login() {
   const navigate = useNavigate();
@@ -52,167 +53,125 @@ function Login() {
     }
   };
 
-  const features = [
-    {
-      icon: FileSearch,
-      title: "Resume Analyzer",
-      description: "Improve your ATS score using AI-powered resume analysis.",
-    },
-    {
-      icon: MessageSquareText,
-      title: "AI Career Coach",
-      description: "Get personalized interview preparation and career guidance.",
-    },
-    {
-      icon: Video,
-      title: "Mock Interviews",
-      description: "Practice AI-powered interviews before placement drives.",
-    },
-  ];
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    handleLoginClick();
+  };
 
   return (
-    <div className="min-h-screen bg-[#020617] flex flex-col lg:flex-row">
-      {/* LEFT: Branding */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col justify-center px-16 py-12 border-r border-[#334155]">
-        <div className="max-w-md">
-          <h1 className="text-4xl font-bold text-[#F8FAFC] tracking-tight mb-3">
-            DevMentor AI
-          </h1>
-          <p className="text-lg text-[#94A3B8] mb-12">
-            AI Career Development Platform
-          </p>
-
-          <div className="flex flex-col gap-4">
-            {features.map(({ icon: Icon, title, description }) => (
-              <div
-                key={title}
-                className="flex items-start gap-4 p-5 rounded-xl border border-[#334155] bg-[#111827] shadow-lg shadow-black/20 hover:border-[#2563EB] transition-colors duration-200"
-              >
-                <div className="shrink-0 w-10 h-10 rounded-lg bg-[#2563EB]/10 flex items-center justify-center">
-                  <Icon className="w-5 h-5 text-[#2563EB]" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-[#F8FAFC] mb-1">
-                    {title}
-                  </h3>
-                  <p className="text-sm text-[#94A3B8] leading-relaxed">
-                    {description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* RIGHT: Login */}
-      <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 sm:px-10">
-        {/* Mobile-only brand header */}
-        <div className="lg:hidden text-center mb-8">
-          <h1 className="text-2xl font-bold text-[#F8FAFC] tracking-tight">
-            DevMentor AI
-          </h1>
-          <p className="text-sm text-[#94A3B8] mt-1">
-            AI Career Development Platform
-          </p>
-        </div>
-
-        <div className="w-full max-w-md bg-[#111827] border border-[#334155] rounded-2xl shadow-2xl shadow-black/40 p-8 sm:p-10">
-          <h2 className="text-2xl font-semibold text-[#F8FAFC] mb-2">
-            Welcome Back
-          </h2>
-          <p className="text-sm text-[#94A3B8] mb-8">
-            Sign in to continue your career journey.
-          </p>
-
-          <div className="mb-5">
-            <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">
-              Email
-            </label>
-            <input
-              type="email"
-              name="email"
-              placeholder="you@example.com"
-              value={form.email}
-              onChange={handleChange}
-              className="w-full px-4 py-2.5 rounded-lg bg-[#020617] text-[#F8FAFC] placeholder-[#94A3B8]/60 border border-[#334155] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/30 text-sm transition-colors"
-            />
-          </div>
-
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder="Enter your password"
-                value={form.password}
-                onChange={handleChange}
-                className="w-full px-4 py-2.5 pr-11 rounded-lg bg-[#020617] text-[#F8FAFC] placeholder-[#94A3B8]/60 border border-[#334155] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/30 text-sm transition-colors"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between mb-7">
-            <label className="flex items-center gap-2 text-sm text-[#94A3B8] cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={() => setRememberMe((prev) => !prev)}
-                className="w-4 h-4 rounded border-[#334155] bg-[#020617] text-[#2563EB] focus:ring-[#2563EB] focus:ring-offset-0 cursor-pointer"
-              />
-              Remember me
-            </label>
-            <button
-              type="button"
-              className="text-sm text-[#2563EB] hover:text-[#3B82F6] transition-colors"
-            >
-              Forgot password?
-            </button>
-          </div>
-
-          <button
-            onClick={handleLoginClick}
-            disabled={isLoggingIn}
-            className="w-full bg-[#2563EB] hover:bg-[#3B82F6] disabled:opacity-70 disabled:cursor-not-allowed text-white py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-[#2563EB]/20"
+    <AuthLayout
+      title="Welcome Back"
+      subtitle="Sign in to continue your developer career journey."
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label
+            htmlFor="login-email"
+            className="block text-sm font-medium text-slate-200 mb-1.5"
           >
-            {isLoggingIn ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Signing In...
-              </>
-            ) : (
-              "Sign In"
-            )}
-          </button>
+            Email
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            name="email"
+            autoComplete="username"
+            spellCheck={false}
+            autoCapitalize="none"
+            enterKeyHint="next"
+            required
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={handleChange}
+            className="w-full px-4 py-3 rounded-xl bg-[#071329] text-white placeholder-slate-500 border border-slate-700 hover:border-slate-600 focus:outline-none focus:border-[#06C7E8] focus:ring-2 focus:ring-[#06C7E8]/25 text-base sm:text-sm transition-all"
+          />
+        </div>
 
-          <p className="text-center text-sm text-[#94A3B8] mt-6">
-            Don't have an account?{" "}
+        <div>
+          <label
+            htmlFor="login-password"
+            className="block text-sm font-medium text-slate-200 mb-1.5"
+          >
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              autoComplete="current-password"
+              enterKeyHint="done"
+              required
+              placeholder="Enter your password"
+              value={form.password}
+              onChange={handleChange}
+              className="w-full px-4 py-3 pr-11 rounded-xl bg-[#071329] text-white placeholder-slate-500 border border-slate-700 hover:border-slate-600 focus:outline-none focus:border-[#06C7E8] focus:ring-2 focus:ring-[#06C7E8]/25 text-base sm:text-sm transition-all"
+            />
             <button
               type="button"
-              onClick={() => navigate("/register")}
-              className="text-[#2563EB] hover:text-[#3B82F6] font-medium transition-colors"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-pressed={showPassword}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-[#06C7E8] focus-visible:outline-2 focus-visible:outline-[#06C7E8] transition-colors cursor-pointer"
             >
-              Register
+              {showPassword ? (
+                <EyeOff className="w-4 h-4" />
+              ) : (
+                <Eye className="w-4 h-4" />
+              )}
             </button>
-          </p>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <div className="flex items-center justify-between pt-0.5">
+          <label
+            htmlFor="remember-me"
+            className="flex items-center gap-2 text-sm text-slate-400 cursor-pointer select-none"
+          >
+            <input
+              id="remember-me"
+              type="checkbox"
+              checked={rememberMe}
+              onChange={() => setRememberMe((prev) => !prev)}
+              className="w-4 h-4 rounded border-slate-700 bg-[#071329] accent-[#06C7E8] focus-visible:outline-2 focus-visible:outline-[#06C7E8] cursor-pointer"
+            />
+            Remember me
+          </label>
+          <button
+            type="button"
+            className="text-sm text-[#06C7E8] hover:text-[#8175FF] transition-colors cursor-pointer"
+          >
+            Forgot password?
+          </button>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isLoggingIn}
+          className="w-full bg-[#06C7E8] hover:bg-[#22d3ee] disabled:opacity-70 disabled:cursor-not-allowed text-[#071329] py-3 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-[#06C7E8]/25 focus-visible:outline-2 focus-visible:outline-[#06C7E8] focus-visible:outline-offset-2 cursor-pointer"
+        >
+          {isLoggingIn ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Signing In...
+            </>
+          ) : (
+            "Sign In"
+          )}
+        </button>
+      </form>
+
+      <p className="text-center text-sm text-slate-400 mt-7">
+        Don&apos;t have an account?{" "}
+        <button
+          type="button"
+          onClick={() => navigate("/register")}
+          className="text-[#06C7E8] hover:text-[#8175FF] font-semibold transition-colors cursor-pointer"
+        >
+          Register
+        </button>
+      </p>
+    </AuthLayout>
   );
 }
 
