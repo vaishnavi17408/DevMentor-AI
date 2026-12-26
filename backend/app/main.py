@@ -2,6 +2,7 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.database.database import db
 from app.exceptions.handlers import register_exception_handlers
 from app.routers import (
     health,
@@ -21,7 +22,17 @@ from app.routers import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
+    # Startup: verify unique email index exists without recreating duplicates
+    try:
+        indexes = await db.users.index_information()
+        has_unique_email = any(
+            idx.get("key") == [("email", 1)] and idx.get("unique") is True
+            for idx in indexes.values()
+        )
+        if not has_unique_email:
+            await db.users.create_index("email", unique=True)
+    except Exception as exc:
+        print(f"Warning: could not verify users.email unique index: {exc}")
     print("DevMentor AI Backend Started")
     yield
     # Shutdown

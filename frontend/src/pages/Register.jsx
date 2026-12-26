@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
 
 function Register() {
@@ -11,13 +11,14 @@ function Register() {
     full_name: "",
     email: "",
     password: "",
-    role: "student",
   });
 
   const [showPassword, setShowPassword] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const handleChange = (e) => {
+    if (errorMsg) setErrorMsg("");
     setForm({
       ...form,
       [e.target.name]: e.target.value,
@@ -25,18 +26,26 @@ function Register() {
   };
 
   const handleRegister = async () => {
+    if (isRegistering) return;
+    setErrorMsg("");
     setIsRegistering(true);
     try {
-      const response = await registerUser(form);
+      const payload = {
+        full_name: form.full_name.trim(),
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      };
+      const response = await registerUser(payload);
 
       alert(response.message || "Registration Successful ✅");
       navigate("/login");
     } catch (error) {
-      const msg =
-        error.response?.data?.detail ||
-        error.response?.data?.message ||
-        "Registration Failed";
-      alert(msg);
+      const msg = !error.response
+        ? "Unable to reach the server. Please check your connection and try again."
+        : error.response.data?.message ||
+          error.response.data?.detail ||
+          "Registration Failed. Please try again.";
+      setErrorMsg(msg);
     } finally {
       setIsRegistering(false);
     }
@@ -53,6 +62,27 @@ function Register() {
       subtitle="Start your AI-powered developer career journey."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        {errorMsg && (
+          <div
+            role="alert"
+            aria-live="polite"
+            className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-sm"
+          >
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <div className="leading-snug">
+              <p>{errorMsg}</p>
+              {errorMsg.toLowerCase().includes("already registered") && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/login")}
+                  className="mt-1 text-[#06C7E8] hover:text-[#8175FF] font-semibold underline underline-offset-2 transition-colors cursor-pointer"
+                >
+                  Log in instead
+                </button>
+              )}
+            </div>
+          </div>
+        )}
         <div>
           <label
             htmlFor="register-full-name"

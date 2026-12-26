@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
 
 function Login() {
@@ -12,7 +12,13 @@ function Login() {
     password: "",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
   const handleChange = (e) => {
+    if (errorMsg) setErrorMsg("");
     setForm({
       ...form,
       [e.target.name]: e.target.value,
@@ -20,31 +26,43 @@ function Login() {
   };
 
   const handleLogin = async () => {
+    const normalizedEmail = form.email.trim().toLowerCase();
     try {
-      const response = await loginUser(form);
+      const response = await loginUser({
+        email: normalizedEmail,
+        password: form.password,
+      });
 
       // Save JWT Token
       localStorage.setItem("token", response.access_token);
 
-      // Save Email
-      localStorage.setItem("email", form.email);
+      // Save normalized Email
+      localStorage.setItem("email", response.user?.email || normalizedEmail);
 
       alert("Login Successful ✅");
 
       navigate("/dashboard");
 
     } catch (error) {
-      console.log("Error:", error.response?.data);
-      alert("Invalid Email or Password ❌");
+      if (!error.response) {
+        setErrorMsg("Unable to reach the server. Please check your connection and try again.");
+      } else if (error.response.status === 401) {
+        setErrorMsg("Invalid email or password. Please check your credentials and try again.");
+      } else if (error.response.status >= 500) {
+        setErrorMsg("A server error occurred while signing in. Please try again later.");
+      } else {
+        setErrorMsg(
+          error.response.data?.message ||
+            error.response.data?.detail ||
+            "Sign in failed. Please try again."
+        );
+      }
     }
   };
 
-  // UI-only additions below — do not alter handleLogin/handleChange/form
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
-
   const handleLoginClick = async () => {
+    if (isLoggingIn) return;
+    setErrorMsg("");
     setIsLoggingIn(true);
     try {
       await handleLogin();
@@ -64,6 +82,16 @@ function Login() {
       subtitle="Sign in to continue your developer career journey."
     >
       <form onSubmit={handleSubmit} className="space-y-5">
+        {errorMsg && (
+          <div
+            role="alert"
+            aria-live="polite"
+            className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-sm"
+          >
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <p className="leading-snug">{errorMsg}</p>
+          </div>
+        )}
         <div>
           <label
             htmlFor="login-email"

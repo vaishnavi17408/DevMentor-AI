@@ -1,16 +1,19 @@
+from fastapi import HTTPException, status
 from passlib.context import CryptContext
+from pymongo.errors import DuplicateKeyError
 from app.core.security import create_access_token
 from app.database.database import db
 from app.models.user_model import UserModel
-from fastapi import HTTPException, status
+
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+DUPLICATE_EMAIL_MESSAGE = "This email is already registered. Please log in instead."
 
 
 class AuthService:
 
     @staticmethod
     async def register_user(user):
-        email = user.email.lower().strip()
+        email = user.email.strip().lower()
 
         # Check if email already exists
         existing_user = await db.users.find_one({"email": email})
@@ -18,7 +21,7 @@ class AuthService:
         if existing_user:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Email already registered"
+                detail=DUPLICATE_EMAIL_MESSAGE
             )
 
         # Hash password
@@ -32,8 +35,14 @@ class AuthService:
         # Create MongoDB document
         new_user = UserModel.create_user(user_data)
 
-        # Save user in MongoDB
-        result = await db.users.insert_one(new_user)
+        # Save user in MongoDB (handle race-condition DuplicateKeyError)
+        try:
+            result = await db.users.insert_one(new_user)
+        except DuplicateKeyError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=DUPLICATE_EMAIL_MESSAGE
+            )
 
         return {
             "success": True,
@@ -43,7 +52,7 @@ class AuthService:
 
     @staticmethod
     async def login_user(user):
-        email = user.username.lower().strip()
+        email = user.username.strip().lower()
         db_user = await db.users.find_one({"email": email})
         if not db_user:
             raise HTTPException(
