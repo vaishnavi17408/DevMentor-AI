@@ -31,16 +31,21 @@ export const uploadResume = async (file) => {
 // Analyze Resume
 // ==========================
 
-export const analyzeResume = async () => {
+export const analyzeResume = async (jobDescription = null) => {
   const token = localStorage.getItem("token");
 
   if (!token) {
     throw new Error("No token found. Please login again.");
   }
 
+  const payload =
+    jobDescription && jobDescription.trim()
+      ? { job_description: jobDescription.trim() }
+      : {};
+
   const response = await api.post(
     "/resume/analyze",
-    {},
+    payload,
     {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -55,16 +60,21 @@ export const analyzeResume = async () => {
 // Generate AI Feedback
 // ==========================
 
-export const generateAIFeedback = async () => {
+export const generateAIFeedback = async (jobDescription = null) => {
   const token = localStorage.getItem("token");
 
   if (!token) {
     throw new Error("No token found. Please login again.");
   }
 
+  const payload =
+    jobDescription && jobDescription.trim()
+      ? { job_description: jobDescription.trim() }
+      : {};
+
   const response = await api.post(
     "/resume/generate-ai-feedback",
-    {},
+    payload,
     {
       headers: {
         Authorization: `Bearer ${token}`,

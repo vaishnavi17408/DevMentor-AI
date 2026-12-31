@@ -1,5 +1,5 @@
-import re
 from app.constants.job_role import JOB_ROLES
+from app.utils.skill_matcher import skill_in_text
 
 
 class CareerMatchService:
@@ -7,7 +7,7 @@ class CareerMatchService:
     @staticmethod
     def calculate_match(resume_text: str):
 
-        resume = resume_text.lower()
+        resume = (resume_text or "").lower()
 
         career_match = []
 
@@ -19,22 +19,19 @@ class CareerMatchService:
             # Core Skills (5 Marks)
             for skill in data["core"]:
                 max_score += 5
-                pattern = r"\b" + re.escape(skill.lower()) + r"\b"
-                if re.search(pattern, resume):
+                if skill_in_text(skill, resume):
                     score += 5
 
             # Secondary Skills (3 Marks)
             for skill in data["secondary"]:
                 max_score += 3
-                pattern = r"\b" + re.escape(skill.lower()) + r"\b"
-                if re.search(pattern, resume):
+                if skill_in_text(skill, resume):
                     score += 3
 
             # Bonus Skills (1 Mark)
             for skill in data["bonus"]:
                 max_score += 1
-                pattern = r"\b" + re.escape(skill.lower()) + r"\b"
-                if re.search(pattern, resume):
+                if skill_in_text(skill, resume):
                     score += 1
 
             percentage = round((score / max_score) * 100) if max_score else 0
