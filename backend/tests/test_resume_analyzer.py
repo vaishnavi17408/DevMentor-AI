@@ -2,7 +2,7 @@ import asyncio
 import os
 import tempfile
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import fitz
 from httpx import ASGITransport, AsyncClient
@@ -12,7 +12,9 @@ from app.main import app
 from app.services.gemini_service import GeminiService, validate_gemini_resume_feedback
 from app.services.job_match_service import JobMatchService
 from app.services.resume_analyzer import ResumeAnalyzer
+from app.services.skill_gap_service import SkillGapService
 from app.utils.pdf_reader import inspect_pdf
+from app.utils.resume_parser import ResumeParser
 from app.utils.skill_matcher import find_skills_in_text
 
 SAMPLE_WELL_FORMATTED_RESUME = """
@@ -133,6 +135,168 @@ class TestATSScoringAndReadability(unittest.TestCase):
         self.assertTrue(res["ats_readability"]["is_likely_scanned"])
         self.assertTrue(any("scanned" in w.lower() for w in res["ats_readability"]["layout_warnings"]))
 
+    def test_unicode_glued_and_standalone_pdf_bullets_detected(self):
+        pdf_extracted_resume = """
+        Alex Rivera | alex@example.com | +1 555 987 6543 | github.com/alexr
+
+        Work Experience
+        Software Engineer, DevCorp (2023 - Present)
+        •
+        Built backend services using Python and FastAPI serving 2k users.
+        \uf0b7Automated CI/CD pipelines reducing release time by 40%.
+        ◦Designed PostgreSQL indexing across 15+ tables.
+        ➢Collaborated with frontend engineers on React integration.
+
+        Education
+        B.Tech Computer Engineering, Tech University (2019 - 2023)
+        """
+        signals = ResumeParser.extract_signals(pdf_extracted_resume)
+        self.assertEqual(signals["bullet_count"], 4)
+        self.assertEqual(signals["experience_bullet_count"], 4)
+        res = ResumeAnalyzer.analyze_resume(pdf_extracted_resume)
+        grammar_cat = next(c for c in res["category_breakdown"] if c["key"] == "grammar_quality")
+        self.assertGreaterEqual(grammar_cat["score"], 4)
+
+    def test_education_dates_excluded_from_experience_and_no_summary_false_positive(self):
+        summary_only_resume = """
+        Pat Taylor | pat@example.com | +1 555 111 2222
+
+        Summary
+        Passionate Python developer experienced in algorithmic problem solving and eager for internship opportunities.
+
+        Skills
+        Python, SQL
+
+        Education
+        B.Tech Computer Science, National University (2021 - 2025)
+        High School Diploma (2019 - 2021)
+        """
+        signals = ResumeParser.extract_signals(summary_only_resume)
+        self.assertFalse(signals["parsed"]["has_experience"])
+        self.assertFalse(signals["parsed"]["has_internship"])
+        self.assertEqual(signals["experience_date_matches"], [])
+        self.assertEqual(len(signals["education_date_matches"]), 2)
+        res = ResumeAnalyzer.analyze_resume(summary_only_resume)
+        exp_cat = next(c for c in res["category_breakdown"] if c["key"] == "experience_projects")
+        self.assertLess(exp_cat["score"], 20)
+
+    def test_education_only_with_hsc_ssc_and_wrapped_summary_experience_phrase(self):
+        edu_and_summary = """
+        Casey Morgan | casey@example.com | +1 555 333 4444
+
+        Summary
+        Experienced developer with strong computer science fundamentals.
+        Experience in building personal academic scripts and problem solving.
+
+        Skills
+        Python, SQL
+
+        Education
+        B.Tech Computer Engineering (2021 - 2025)
+        HSC (2019 - 2021)
+        SSC (2017 - 2019)
+        """
+        signals = ResumeParser.extract_signals(edu_and_summary)
+        self.assertFalse(signals["parsed"]["has_experience"])
+        self.assertEqual(signals["experience_date_matches"], [])
+        self.assertEqual(len(signals["education_date_matches"]), 3)
+        res = ResumeAnalyzer.analyze_resume(edu_and_summary)
+        exp_cat = next(c for c in res["category_breakdown"] if c["key"] == "experience_projects")
+        self.assertEqual(exp_cat["score"], 0)
+
+    def test_skills_bullets_do_not_grant_experience_bullet_points(self):
+        prose_exp_bulleted_skills = """
+        Jordan Ray | jordan@example.com | +1 555 444 5555
+
+        Skills
+        - Python
+        - FastAPI
+        - PostgreSQL
+        - Docker
+
+        Work Experience
+        Software Engineer, CloudLabs (2023 - 2024)
+        Built backend services, automated CI pipelines, improved throughput by 25%, and designed schemas handling 2x load.
+
+        Projects
+        API Gateway (2022 - 2023)
+        Developed FastAPI gateway with JWT auth.
+
+        Education
+        B.Tech CS (2018 - 2022)
+        """
+        signals = ResumeParser.extract_signals(prose_exp_bulleted_skills)
+        self.assertGreaterEqual(signals["bullet_count"], 4)
+        self.assertEqual(signals["experience_bullet_count"], 0)
+        res = ResumeAnalyzer.analyze_resume(prose_exp_bulleted_skills)
+        exp_cat = next(c for c in res["category_breakdown"] if c["key"] == "experience_projects")
+        self.assertEqual(exp_cat["score"], 18)
+        self.assertNotIn("structured bullet", exp_cat["evidence"])
+
+    def test_experience_without_bullets_cannot_reach_full_20_and_keywords_avoid_core_duplication(self):
+        unbulleted_resume = """
+        Samira Patel | samira@example.com | +1 555 222 3333
+
+        Work Experience
+        Intern, AppWorks (2024 - Present)
+        Built APIs in Python with FastAPI reducing latency by 25%.
+
+        Projects
+        Task Tracker (2023 - 2024)
+        Developed Django backend handling 500+ users.
+
+        Education
+        B.Tech IT (2021 - 2025)
+        """
+        res = ResumeAnalyzer.analyze_resume(unbulleted_resume)
+        exp_cat = next(c for c in res["category_breakdown"] if c["key"] == "experience_projects")
+        self.assertLess(exp_cat["score"], 20)
+
+        # Keyword Match must not merely repeat core role skills 1-for-1
+        detected_role = res["detected_role"]
+        self.assertTrue(detected_role)
+        kw_cat = next(c for c in res["category_breakdown"] if c["key"] == "keyword_match")
+        self.assertEqual(kw_cat["max_score"], 20)
+
+    def test_skill_aliases_and_rest_api_vs_api_deduplication(self):
+        catalog = ["PostgreSQL", "Kubernetes", "React", "Node.js", "REST API", "API"]
+        text_compound_only = "Built Postgres, K8s, React.js, Node, and RESTful APIs services."
+        matched = find_skills_in_text(catalog, text_compound_only)
+        self.assertIn("PostgreSQL", matched)
+        self.assertIn("Kubernetes", matched)
+        self.assertIn("React", matched)
+        self.assertIn("Node.js", matched)
+        self.assertIn("REST API", matched)
+        self.assertNotIn("API", matched)
+
+        # Reversed order must also suppress generic API when only REST API is present
+        matched_rev = find_skills_in_text(["API", "REST API"], "Designed REST API backend.")
+        self.assertEqual(matched_rev, ["REST API"])
+
+        # Separate independent API mention alongside REST API should match both
+        matched_both = find_skills_in_text(["REST API", "API"], "Designed REST API endpoints and third-party API gateways.")
+        self.assertEqual(matched_both, ["REST API", "API"])
+
+
+class TestCrossRoleSkillGap(unittest.IsolatedAsyncioTestCase):
+    async def test_cross_role_skill_gap_matches_full_resume_text(self):
+        hybrid_resume = """
+        Frontend & Cloud Developer | github.com/hybrid
+        Skills: HTML, CSS, JavaScript, React, TypeScript, Tailwind CSS, Vite, Axios, Next.js,
+        Python, FastAPI, Postgres, Docker, Git
+        """
+        mock_db = MagicMock()
+        mock_db.resumes.find_one = AsyncMock(
+            return_value={"email": "hybrid@test.dev", "resume_text": hybrid_resume}
+        )
+        with patch("app.services.skill_gap_service.db", mock_db):
+            gap = await SkillGapService.analyze_skill_gap("hybrid@test.dev", "Backend Developer")
+        self.assertTrue(gap["success"])
+        self.assertIn("python", gap["core_skills"]["matched"])
+        self.assertIn("fastapi", gap["core_skills"]["matched"])
+        self.assertIn("postgresql", gap["secondary_skills"]["matched"])
+        self.assertIn("docker", gap["bonus_skills"]["matched"])
+
 
 class TestPDFValidation(unittest.TestCase):
     def test_invalid_empty_and_encrypted_pdfs_rejected(self):
@@ -208,6 +372,43 @@ class TestJobCompatibility(unittest.TestCase):
             "Looking for a licensed pastry chef with 5 years of bakery management."
         )
         self.assertEqual(unrelated_jd["compatibility_score"], 0)
+
+    def test_jd_without_preferred_skills_grants_no_free_bonus_and_generic_terms_do_not_inflate(self):
+        minimal_no_match = """
+        Alex Kim | alex@example.com
+        Skills: PHP, Laravel
+        """
+        jd_no_pref = """
+        Required Skills:
+        Python, Kubernetes, Terraform, Go
+        """
+        no_match = JobMatchService.match_resume_with_job(minimal_no_match, jd_no_pref)
+        self.assertEqual(no_match["preferred_skills"]["matched"], [])
+        self.assertEqual(no_match["preferred_skills"]["missing"], [])
+        # Previously empty preferred gave +10 + edu +5 = 15 even with 0 matched skills
+        self.assertLessEqual(no_match["compatibility_score"], 5)
+
+        generic_only_jd = "Seeking an engineer passionate about Cloud, API, Performance, Security, and Backend."
+        generic_score = JobMatchService.match_resume_with_job(SAMPLE_WELL_FORMATTED_RESUME, generic_only_jd)
+        self.assertLessEqual(generic_score["compatibility_score"], 30)
+
+    def test_jd_required_preferred_neutral_header_reset_and_aliases(self):
+        jd = """
+        Required Qualifications:
+        - Postgres and K8s orchestration
+        - Familiarity with CI/CD is a plus in our agile team
+        Preferred:
+        - GraphQL experience
+        About the Team:
+        - Production Node and React.js applications using RESTful APIs
+        """
+        matched = JobMatchService.match_resume_with_job(SAMPLE_WELL_FORMATTED_RESUME, jd)
+        self.assertIn("PostgreSQL", matched["required_skills"]["matched"])
+        self.assertIn("Node.js", matched["required_skills"]["matched"])
+        self.assertIn("Kubernetes", matched["required_skills"]["missing"])
+        self.assertIn("GraphQL", matched["preferred_skills"]["missing"])
+        self.assertNotIn("API", matched["matched_keywords"])
+        self.assertNotIn("API", matched["missing_keywords"])
 
 
 class TestGeminiValidation(unittest.TestCase):

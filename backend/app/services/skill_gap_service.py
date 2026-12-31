@@ -1,6 +1,6 @@
 from app.constants.job_role import JOB_ROLES
-from app.services.resume_analyzer import ResumeAnalyzer
 from app.database.database import db
+from app.utils.skill_matcher import find_skills_in_text
 
 
 class SkillGapService:
@@ -23,15 +23,6 @@ class SkillGapService:
                 "message": "Resume not found"
             }
 
-        analysis = ResumeAnalyzer.analyze_resume(
-            resume["resume_text"]
-        )
-
-        found_skills = [
-            skill.strip().lower()
-            for skill in analysis["skills_found"]
-        ]
-
         role_lookup = {
             role.lower(): role
             for role in JOB_ROLES.keys()
@@ -46,6 +37,12 @@ class SkillGapService:
             }
 
         role = JOB_ROLES[role_key]
+        resume_text = resume.get("resume_text", "") or ""
+        target_role_skills = role["core"] + role["secondary"] + role["bonus"]
+        found_skills = {
+            skill.strip().lower()
+            for skill in find_skills_in_text(target_role_skills, resume_text)
+        }
 
         core = [s.lower() for s in role["core"]]
         secondary = [s.lower() for s in role["secondary"]]

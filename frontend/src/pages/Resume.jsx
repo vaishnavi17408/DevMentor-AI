@@ -300,10 +300,20 @@ function Resume() {
           {analysis && (
             <div className="mt-8 bg-[#0B1220] border border-[#334155] rounded-2xl p-6 sm:p-8">
 
-              <h2 className="text-xl font-bold text-[#F8FAFC] mb-8 flex items-center gap-2">
-                <ScanSearch className="w-5 h-5 text-[#2563EB]" />
-                AI Resume Analysis
-              </h2>
+              <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2">
+                    <ScanSearch className="w-5 h-5 text-[#2563EB]" />
+                    ATS Compatibility Analysis
+                  </h2>
+                  <p className="text-xs text-[#94A3B8] mt-1">
+                    Calculated using deterministic, rule-based checks across 7 weighted categories (100 points total). Independent of AI feedback.
+                  </p>
+                </div>
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#2563EB]/10 border border-[#2563EB]/30 text-[#93C5FD] text-xs font-medium self-start sm:self-center">
+                  Rule-Based Score
+                </span>
+              </div>
 
               {/* Score Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
@@ -314,7 +324,7 @@ function Resume() {
                   <div className="w-28 h-28 mx-auto">
                     <CircularProgressbar
                       value={analysis.resume_score}
-                      text={`${analysis.resume_score}%`}
+                      text={`${analysis.resume_score}/100`}
                       styles={buildStyles({
                         pathColor: "#2563EB",
                         trailColor: "#1E293B",
@@ -322,6 +332,9 @@ function Resume() {
                       })}
                     />
                   </div>
+                  <p className="text-xs text-[#94A3B8] mt-3">
+                    Overall score synced with Dashboard &amp; Statistics
+                  </p>
                 </div>
 
                 <div className="bg-[#111827] border border-[#334155] rounded-xl p-6 text-center shadow-lg shadow-black/20 hover:border-[#2563EB] transition-colors duration-200">
@@ -330,7 +343,7 @@ function Resume() {
                   <div className="w-28 h-28 mx-auto">
                     <CircularProgressbar
                       value={analysis.ats_score}
-                      text={`${analysis.ats_score}%`}
+                      text={`${analysis.ats_score}/100`}
                       styles={buildStyles({
                         pathColor: "#3B82F6",
                         trailColor: "#1E293B",
@@ -338,6 +351,9 @@ function Resume() {
                       })}
                     />
                   </div>
+                  <p className="text-xs text-[#94A3B8] mt-3">
+                    7-category deterministic ATS compatibility estimate
+                  </p>
                 </div>
 
                 <div className="bg-[#111827] border border-[#334155] rounded-xl p-6 text-center shadow-lg shadow-black/20 hover:border-[#2563EB] transition-colors duration-200">
@@ -354,6 +370,9 @@ function Resume() {
                       })}
                     />
                   </div>
+                  <p className="text-xs text-[#94A3B8] mt-3">
+                    55% ATS Score + 45% Top Career Role Skill Match
+                  </p>
                 </div>
 
               </div>
@@ -498,7 +517,7 @@ function Resume() {
                         Job-Specific Compatibility
                       </h3>
                       <p className="text-xs text-[#94A3B8] mt-1">
-                        Scored separately from your general ATS Compatibility score.
+                        Scored separately from your general ATS score (required/preferred JD skills, distinct keywords, experience, projects &amp; education).
                       </p>
                     </div>
                     <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#2563EB]/15 border border-[#2563EB]/40 text-[#93C5FD] text-base font-bold self-start sm:self-center">
@@ -540,6 +559,69 @@ function Resume() {
                       <p className="text-xs text-[#94A3B8] mt-1">
                         {analysis.job_compatibility.project_relevance?.detail}
                       </p>
+                    </div>
+                  </div>
+
+                  {/* Required vs Preferred JD Skills Breakdown */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                    <div className="bg-[#0B1220] border border-[#334155] rounded-lg p-4">
+                      <p className="text-xs font-semibold text-[#F8FAFC] mb-2">
+                        Required JD Skills
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {analysis.job_compatibility.required_skills?.matched?.map((sk, idx) => (
+                          <span
+                            key={`req-m-${idx}`}
+                            className="bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full text-emerald-300 text-xs font-medium"
+                          >
+                            ✓ {sk}
+                          </span>
+                        ))}
+                        {analysis.job_compatibility.required_skills?.missing?.map((sk, idx) => (
+                          <span
+                            key={`req-x-${idx}`}
+                            className="bg-red-500/10 border border-red-500/30 px-2.5 py-1 rounded-full text-red-300 text-xs font-medium"
+                          >
+                            ✕ {sk}
+                          </span>
+                        ))}
+                        {!analysis.job_compatibility.required_skills?.matched?.length &&
+                          !analysis.job_compatibility.required_skills?.missing?.length && (
+                            <span className="text-xs text-[#94A3B8]">
+                              No specific catalog skills detected in Required section.
+                            </span>
+                          )}
+                      </div>
+                    </div>
+
+                    <div className="bg-[#0B1220] border border-[#334155] rounded-lg p-4">
+                      <p className="text-xs font-semibold text-[#F8FAFC] mb-2">
+                        Preferred / Nice-to-Have Skills
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {analysis.job_compatibility.preferred_skills?.matched?.map((sk, idx) => (
+                          <span
+                            key={`pref-m-${idx}`}
+                            className="bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full text-emerald-300 text-xs font-medium"
+                          >
+                            ✓ {sk}
+                          </span>
+                        ))}
+                        {analysis.job_compatibility.preferred_skills?.missing?.map((sk, idx) => (
+                          <span
+                            key={`pref-x-${idx}`}
+                            className="bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full text-amber-200 text-xs font-medium"
+                          >
+                            ○ {sk}
+                          </span>
+                        ))}
+                        {!analysis.job_compatibility.preferred_skills?.matched?.length &&
+                          !analysis.job_compatibility.preferred_skills?.missing?.length && (
+                            <span className="text-xs text-[#94A3B8]">
+                              No separate preferred skills listed (weights shifted to required skills &amp; keywords).
+                            </span>
+                          )}
+                      </div>
                     </div>
                   </div>
 
@@ -677,12 +759,47 @@ function Resume() {
                 </div>
               </div>
 
-              {/* Skills Found */}
+              {/* All Detected Technical Skills (Full Catalog) */}
+              {Array.isArray(analysis.technical_skills) && (
+                <div className="mb-8">
+                  <div className="mb-3">
+                    <h3 className="text-lg font-semibold text-[#F8FAFC] flex items-center gap-2">
+                      <Code2 className="w-4 h-4 text-[#2563EB]" />
+                      All Detected Technical Skills ({analysis.technical_skills.length})
+                    </h3>
+                    <p className="text-xs text-[#94A3B8] mt-1">
+                      Recognized across the full technical skills catalog (used for the Technical Skills category).
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {analysis.technical_skills.length > 0 ? (
+                      analysis.technical_skills.map((skill, index) => (
+                        <span
+                          key={index}
+                          className="bg-[#111827] border border-[#334155] px-3.5 py-1.5 rounded-full text-[#F8FAFC] text-xs font-medium"
+                        >
+                          {skill}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-[#94A3B8]">No recognized technical skills detected.</span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Role-Specific Skills Found */}
               <div className="mb-8">
-                <h3 className="text-lg font-semibold text-[#F8FAFC] mb-4 flex items-center gap-2">
-                  <Code2 className="w-4 h-4 text-[#2563EB]" />
-                  Skills Found
-                </h3>
+                <div className="mb-3">
+                  <h3 className="text-lg font-semibold text-[#F8FAFC] flex items-center gap-2">
+                    <Target className="w-4 h-4 text-[#2563EB]" />
+                    Role-Specific Skills Found{analysis.detected_role ? ` (${analysis.detected_role})` : ""} ({analysis.skills_found?.length || 0})
+                  </h3>
+                  <p className="text-xs text-[#94A3B8] mt-1">
+                    Subset of your skills matching the core, secondary, and bonus requirements for your detected role.
+                  </p>
+                </div>
 
                 <div className="flex flex-wrap gap-2.5">
                   {analysis.skills_found?.map((skill, index) => (
@@ -696,11 +813,11 @@ function Resume() {
                 </div>
               </div>
 
-              {/* Missing Skills */}
+              {/* Missing Role Skills */}
               <div className="mb-8">
                 <h3 className="text-lg font-semibold text-[#F8FAFC] mb-4 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-red-400" />
-                  Missing Skills
+                  Missing Role Skills{analysis.detected_role ? ` (${analysis.detected_role})` : ""}
                 </h3>
 
                 <div className="flex flex-wrap gap-2.5">
@@ -882,10 +999,35 @@ function Resume() {
               {analysis.ai_feedback ? (
 
                 <div className="mt-10 space-y-6">
-                  <h2 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2">
-                    <Bot className="w-5 h-5 text-[#2563EB]" />
-                    AI Resume Feedback
-                  </h2>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-xl font-bold text-[#F8FAFC] flex items-center gap-2">
+                        <Bot className="w-5 h-5 text-[#2563EB]" />
+                        AI Qualitative Feedback (Gemini — Advisory Only)
+                      </h2>
+                      <p className="text-xs text-[#94A3B8] mt-1">
+                        Qualitative writing &amp; interview advice generated by Gemini. Does not change deterministic ATS scores.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleGenerateAI}
+                      disabled={loadingAI}
+                      className="inline-flex items-center justify-center gap-2 bg-[#111827] border border-[#334155] hover:border-[#2563EB] disabled:opacity-70 disabled:cursor-not-allowed text-[#F8FAFC] px-4 py-2 rounded-lg font-semibold text-xs transition-colors duration-200 self-start sm:self-center cursor-pointer"
+                    >
+                      {loadingAI ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB]" />
+                          Updating AI Advice...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+                          {jobDescription.trim() ? "Generate Job-Specific AI Advice" : "Refresh AI Feedback"}
+                        </>
+                      )}
+                    </button>
+                  </div>
 
                   {/* Summary */}
                   {analysis.ai_feedback.summary && (
@@ -998,9 +1140,12 @@ function Resume() {
                   <div className="w-10 h-10 rounded-lg bg-[#2563EB]/10 flex items-center justify-center text-[#2563EB] mx-auto mb-4">
                     <Bot className="w-5 h-5" />
                   </div>
-                  <h2 className="text-lg font-semibold text-[#F8FAFC] mb-5">
-                    AI Resume Feedback
+                  <h2 className="text-lg font-semibold text-[#F8FAFC] mb-2">
+                    AI Qualitative Feedback (Gemini — Advisory Only)
                   </h2>
+                  <p className="text-xs text-[#94A3B8] mb-5">
+                    Optional qualitative writing and interview guidance. Your deterministic ATS score does not depend on Gemini.
+                  </p>
 
                   <button
                     onClick={handleGenerateAI}

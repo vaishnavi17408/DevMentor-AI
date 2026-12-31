@@ -138,40 +138,69 @@ class ResumeAnalyzer:
         )
 
         # 2. Work Experience & Projects (20 points)
+        # Uses experience/project timeline dates (excluding education dates) and bullet evidence
         exp_score = 0
         exp_notes = []
         if parsed["has_experience"]:
-            exp_score += 6
+            exp_score += 5
             exp_notes.append("experience/internship section found")
         if parsed["has_projects"]:
-            exp_score += 6
+            exp_score += 5
             exp_notes.append("projects section found")
-        date_count = len(signals["date_matches"])
-        if date_count >= 2:
+        exp_date_count = len(signals.get("experience_date_matches", signals["date_matches"]))
+        if exp_date_count >= 2:
             exp_score += 4
-            exp_notes.append(f"{date_count} date ranges detected")
-        elif date_count == 1:
+            exp_notes.append(f"{exp_date_count} experience/project date ranges detected")
+        elif exp_date_count == 1:
             exp_score += 2
-            exp_notes.append("1 date range detected")
+            exp_notes.append("1 experience/project date range detected")
+        exp_bullet_count = signals.get("experience_bullet_count", 0)
+        if exp_bullet_count >= 3:
+            exp_score += 2
+            exp_notes.append(f"{exp_bullet_count} structured bullet points")
+        elif exp_bullet_count >= 1:
+            exp_score += 1
+            exp_notes.append(f"{exp_bullet_count} structured bullet point")
         verb_count = len(signals["action_verbs_found"])
-        if verb_count >= 3:
+        if verb_count >= 4:
             exp_score += 2
         elif verb_count >= 1:
             exp_score += 1
         metric_count = len(signals["metric_matches"])
-        if metric_count >= 1:
+        if metric_count >= 2:
             exp_score += 2
             exp_notes.append(f"{metric_count} measurable impact metrics")
+        elif metric_count == 1:
+            exp_score += 1
+            exp_notes.append("1 measurable impact metric")
         exp_evidence = (
             "Detected: " + ", ".join(exp_notes) + "."
             if exp_notes
-            else "No work experience, projects, or timeline dates detected."
+            else "No work experience, projects, bullets, or timeline dates detected."
         )
 
-        # 3. Keyword Match (20 points — general role domain keywords, separate from optional JD score)
+        # 3. Keyword Match (20 points — domain concepts & tooling distinct from core Skills Match)
+        core_set = {s.strip().lower() for s in core_skills}
+        secondary_set = {s.strip().lower() for s in secondary_skills}
         role_keywords = []
         seen_kw = set()
-        for kw in core_skills + secondary_skills + career.get("interview_topics", []):
+        candidate_keywords = (
+            [kw for kw in career.get("interview_topics", []) if kw.strip().lower() not in core_set]
+            + list(bonus_skills)
+            + [
+                kw
+                for kw in (
+                    "Git", "Docker", "REST API", "CI/CD", "Unit Testing",
+                    "OOP", "Data Structures", "System Design", "Authentication",
+                )
+                if kw.lower() not in core_set and kw.lower() not in secondary_set
+            ]
+        )
+        # Fallback to secondary skills only when role has very few bonus/topic terms
+        if len(candidate_keywords) < 6:
+            candidate_keywords.extend(secondary_skills)
+
+        for kw in candidate_keywords:
             kw_low = kw.strip().lower()
             if kw_low and kw_low not in seen_kw:
                 seen_kw.add(kw_low)
@@ -186,7 +215,7 @@ class ResumeAnalyzer:
             else 0
         )
         keyword_evidence = (
-            f"Matched {len(matched_keywords)}/{len(role_keywords)} domain keywords for {detected_role}."
+            f"Matched {len(matched_keywords)}/{len(role_keywords)} domain & workflow keywords for {detected_role}."
             if role_keywords
             else "No role keywords matched."
         )
